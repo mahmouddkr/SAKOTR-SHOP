@@ -1,4 +1,5 @@
 const { Client, GatewayIntentBits, EmbedBuilder, Collection, Events } = require('discord.js');
+const http = require('http');
 
 const client = new Client({
     intents: [
@@ -12,6 +13,15 @@ const invites = new Collection();
 
 const WELCOME_CHANNEL_ID = '1576878090989346826';
 const LEAVE_CHANNEL_ID = '1576993777644605511';
+
+// خادم HTTP لإبقاء خدمة Render مستجيبة لـ UptimeRobot
+const PORT = process.env.PORT || 3000;
+http.createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('SAKOTR SHOP Bot is running!');
+}).listen(PORT, () => {
+    console.log(`🌐 HTTP server listening on port ${PORT}`);
+});
 
 client.once(Events.ClientReady, async (readyClient) => {
     console.log(`✅ Logged in as ${readyClient.user.tag}`);
@@ -36,6 +46,9 @@ client.on(Events.InviteDelete, (invite) => {
     if (guildInvites) guildInvites.delete(invite.code);
 });
 
+// ==========================================
+// 1. كود الترحيب عند دخول عضو جديد (Welcome)
+// ==========================================
 client.on(Events.GuildMemberAdd, async (member) => {
     const channel = member.guild.channels.cache.get(WELCOME_CHANNEL_ID);
     if (!channel) return;
@@ -93,6 +106,9 @@ client.on(Events.GuildMemberAdd, async (member) => {
     }
 });
 
+// ==========================================
+// 2. كود المغادرة عند خروج عضو (Goodbye)
+// ==========================================
 client.on(Events.GuildMemberRemove, async (member) => {
     const channel = member.guild.channels.cache.get(LEAVE_CHANNEL_ID);
     if (!channel) return;
@@ -122,9 +138,15 @@ client.on(Events.GuildMemberRemove, async (member) => {
     }
 });
 
-const token = process.env.BOT_TOKEN || 'YOUR_BOT_TOKEN_HERE';
+// تسجيل الدخول باستخدام متغير البيئة BOT_TOKEN
+const token = process.env.BOT_TOKEN;
 
-client.login(token).catch((err) => {
+if (!token) {
+    console.error('❌ لم يتم العثور على المتغير BOT_TOKEN في متغيرات البيئة (Environment Variables)!');
+    process.exit(1);
+}
+
+client.login(token.trim()).catch((err) => {
     console.error('❌ فشل تسجيل الدخول إلى ديسكورد:', err.message);
     process.exit(1);
 });
