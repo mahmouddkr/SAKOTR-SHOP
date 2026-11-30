@@ -31,7 +31,7 @@ client.once(Events.ClientReady, async (readyClient) => {
             const firstInvites = await guild.invites.fetch();
             invites.set(guildId, new Collection(firstInvites.map((inv) => [inv.code, inv.uses])));
         } catch (err) {
-            console.log(`تعذر جلب الدعوات لسيرفر ${guild.name}: ${err.message}`);
+            console.log(`Failed to fetch invites for ${guild.name}: ${err.message}`);
         }
     }
 });
@@ -47,13 +47,13 @@ client.on(Events.InviteDelete, (invite) => {
 });
 
 // ==========================================
-// 1. كود الترحيب عند دخول عضو جديد (Welcome)
+// 1. Welcome Message (English)
 // ==========================================
 client.on(Events.GuildMemberAdd, async (member) => {
     const channel = member.guild.channels.cache.get(WELCOME_CHANNEL_ID);
     if (!channel) return;
 
-    let inviterText = 'غير معروف';
+    let inviterText = 'Unknown';
     try {
         const cachedInvites = invites.get(member.guild.id);
         const newInvites = await member.guild.invites.fetch();
@@ -67,7 +67,7 @@ client.on(Events.GuildMemberAdd, async (member) => {
             inviterText = `<@${usedInvite.inviter.id}>`;
         }
     } catch (error) {
-        console.error('خطأ في جلب الداعي:', error.message);
+        console.error('Error fetching inviter:', error.message);
     }
 
     const createdTimestamp = Math.floor(member.user.createdTimestamp / 1000);
@@ -83,8 +83,8 @@ client.on(Events.GuildMemberAdd, async (member) => {
             `**🔗 WELCOME TO SAKOTR SHOP 🔗**\n\n` +
             `👋 Welcome <@${member.id}>!\n\n` +
             `🔥 Bienvenue dans notre communauté !\n\n` +
-            `❤️ مرحبًا بك في عائلة **SAKOTR SHOP!**\n` +
-            `🏆 نتمنى لك إقامة ممتعة معنا!\n\n` +
+            `❤️ Welcome to the **SAKOTR SHOP** family!\n` +
+            `🏆 We hope you enjoy your stay with us!\n\n` +
             `👤 **MEMBER**\n` +
             `<@${member.id}>\n\n` +
             `📅 **ACCOUNT CREATED**\n` +
@@ -102,12 +102,12 @@ client.on(Events.GuildMemberAdd, async (member) => {
             embeds: [welcomeEmbed]
         });
     } catch (error) {
-        console.error('خطأ في إرسال رسالة الترحيب:', error.message);
+        console.error('Error sending welcome message:', error.message);
     }
 });
 
 // ==========================================
-// 2. كود المغادرة عند خروج عضو (Goodbye)
+// 2. Goodbye / Leave Message (English)
 // ==========================================
 client.on(Events.GuildMemberRemove, async (member) => {
     const channel = member.guild.channels.cache.get(LEAVE_CHANNEL_ID);
@@ -122,9 +122,9 @@ client.on(Events.GuildMemberRemove, async (member) => {
         .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 512 }))
         .setTitle('👋 Goodbye from SAKOTR SHOP!')
         .setDescription(
-            `غادر العضو <@${member.id}> السيرفر.\n` +
-            `نتمنى له التوفيق!\n` +
-            `📊 عدد الأعضاء الحالي: **${member.guild.memberCount}**`
+            `Member <@${member.id}> has left the server.\n` +
+            `We wish them all the best!\n` +
+            `📊 Current member count: **${member.guild.memberCount}**`
         )
         .setTimestamp();
 
@@ -134,19 +134,18 @@ client.on(Events.GuildMemberRemove, async (member) => {
             embeds: [leaveEmbed]
         });
     } catch (error) {
-        console.error('خطأ في إرسال رسالة المغادرة:', error.message);
+        console.error('Error sending leave message:', error.message);
     }
 });
 
-// تسجيل الدخول باستخدام متغير البيئة BOT_TOKEN
 const token = process.env.BOT_TOKEN;
 
 if (!token) {
-    console.error('❌ لم يتم العثور على المتغير BOT_TOKEN في متغيرات البيئة (Environment Variables)!');
+    console.error('❌ BOT_TOKEN environment variable is missing!');
     process.exit(1);
 }
 
 client.login(token.trim()).catch((err) => {
-    console.error('❌ فشل تسجيل الدخول إلى ديسكورد:', err.message);
+    console.error('❌ Failed to login to Discord:', err.message);
     process.exit(1);
 });
