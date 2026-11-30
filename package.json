@@ -1,0 +1,12 @@
+{
+  "name": "sakotr-shop-bot",
+  "version": "1.0.0",
+  "description": "Welcome and Goodbye bot for SAKOTR SHOP",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3"
+  }
+}
